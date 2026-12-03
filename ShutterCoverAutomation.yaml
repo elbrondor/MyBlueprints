@@ -1,7 +1,7 @@
 # =============================================================================
 # ShutterCoverAutomation.yaml
 #
-# VERSION: 1.1.0
+# VERSION: 1.1.1
 #
 # Home Assistant Blueprint zur automatischen Steuerung von Rollläden.
 #
@@ -26,7 +26,7 @@
 # =============================================================================
 
 blueprint:
-  name: ShutterCoverAutomation V1.1.0
+  name: ShutterCoverAutomation V1.1.1
 
   description: >
     Automatische Rollladensteuerung mit Sonnenaufgang/Sonnenuntergang,
@@ -1086,11 +1086,15 @@ variables:
       {% if now() < base_rising %}
         {{ now() >= effective_open }}
       {% elif down_offset > 0 %}
+        {% set next_setting =
+             as_datetime(state_attr('sun.sun', 'next_setting'))
+             | as_local %}
+        {% set previous_setting = next_setting - timedelta(days=1) %}
         {{
           now()
           <
           (
-            states['sun.sun'].last_changed
+            previous_setting
             +
             timedelta(seconds=down_offset)
           )
