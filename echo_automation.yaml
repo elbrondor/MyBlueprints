@@ -1,11 +1,11 @@
 # =============================================================================
 # echo_automation.yaml
 #
-# VERSION: 1.11.0
+# VERSION: 1.12.0
 # =============================================================================
 
 blueprint:
-  name: EchoAutomation V1.11.0
+  name: EchoAutomation V1.12.0
   description: >
     Startet bei Bewegung oder Belegung einen Radiosender auf einem Amazon
     Echo. Bei unerwuenschtem Programm wird stattdessen ein alternativer
@@ -80,11 +80,23 @@ blueprint:
             text: {}
         alternative_command:
           name: Alternativer Musikbefehl
-          description: Wird bei einem unerwuenschten Radioprogramm abgespielt.
+          description: >
+            Wird bei einem unerwuenschten Radioprogramm abgespielt, wenn kein
+            Helfer fuer den alternativen Musikbefehl ausgewaehlt ist.
           default: Spiele Musik, die mir gefällt, von Spotify in zufälliger Reihenfolge
           selector:
             text:
               multiline: true
+        alternative_command_entity:
+          name: Helfer fuer den alternativen Musikbefehl
+          description: >
+            Optionaler Input-Text-Helfer, dessen aktueller Zustand als
+            alternativer Musikbefehl verwendet wird.
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: input_text
         spotify_busy_command:
           name: Alternative bei bereits laufendem Spotify
           description: >
@@ -302,6 +314,7 @@ variables:
   program_sensor: !input program_sensor
   radio_command: !input radio_command
   alternative_command: !input alternative_command
+  alternative_command_entity: !input alternative_command_entity
   spotify_busy_command: !input spotify_busy_command
   spotify_players: !input spotify_players
   spotify_is_playing: >
@@ -314,7 +327,13 @@ variables:
     {% endfor %}
     {{ ns.active }}
   selected_alternative_command: >
-    {{ spotify_busy_command if spotify_is_playing | bool else alternative_command }}
+    {% if spotify_is_playing | bool %}
+      {{ spotify_busy_command }}
+    {% elif alternative_command_entity != '' and has_value(alternative_command_entity) %}
+      {{ states(alternative_command_entity) }}
+    {% else %}
+      {{ alternative_command }}
+    {% endif %}
   startup_volume: !input startup_volume
   startup_volume_timestamp: !input startup_volume_timestamp
   manual_stop_commands: !input manual_stop_commands

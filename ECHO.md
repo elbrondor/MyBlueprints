@@ -2,7 +2,7 @@
 
 `echo_automation.yaml` ist ein Home-Assistant-Blueprint zur automatischen Radiowiedergabe auf einem Amazon Echo. Bewegung oder Belegung startet die Wiedergabe, anhaltende Inaktivitaet beendet sie. Unerwuenschte Radioprogramme werden erkannt und durch einen alternativen Sprachbefehl ersetzt.
 
-**Aktuelle Blueprint-Version: 1.11.0**
+**Aktuelle Blueprint-Version: 1.12.0**
 
 ## Voraussetzungen
 
@@ -23,6 +23,7 @@ Der Blueprint verwendet die zweckbezogenen Home-Assistant-Trigger und -Bedingung
 - Start-Sperre nach einem kuerzlich an Alexa gesprochenen Stoppbefehl
 - Konfigurierbarer Sprachbefehl fuer die erste Wiedergabe
 - Konfigurierbarer alternativer Sprachbefehl fuer unerwuenschte Programme
+- Optionaler `input_text`-Helfer fuer einen dynamischen alternativen Musikbefehl
 - Sofortige Auswahl der Alternative, wenn bereits beim Start ein unerwuenschtes Programm laeuft
 - Wechsel zur Alternative, wenn das Radioprogramm waehrend der Wiedergabe umschaltet
 - Ansage des aktuell erkannten Programms vor dem Start bzw. Wechsel
@@ -138,6 +139,7 @@ Der regulaere Ende-von-Aktivitaet-Trigger wartet zusaetzlich die am Schieberegle
 |---|---|---|
 | Radio-an-Befehl | `Spiel Bayern eins` | Sprachbefehl fuer die erste Radio-Wiedergabe |
 | Alternativer Musikbefehl | `Spiele Musik, die mir gefällt, von Spotify in zufälliger Reihenfolge` | Befehl bei einem unerwuenschten Programm |
+| Helfer fuer den alternativen Musikbefehl | leer | Optionaler `input_text`; sein aktueller Zustand ersetzt den festen alternativen Musikbefehl |
 | Alternative bei bereits laufendem Spotify | `Spiel Bayern 2` | Ausweichbefehl, wenn Spotify schon auf einem ausgewaehlten Player laeuft |
 | Player fuer die Spotify-Pruefung | leer | Echo-Player, die auf aktive Spotify-Wiedergabe geprueft werden |
 | Titel des laufenden Radiosenders | `BR1 - Oberbayern` | Erwarteter Wert des Echo-Attributs `media_title` |
@@ -347,6 +349,11 @@ Danach in Home Assistant die Automationen und Blueprints neu laden. Anschliessen
 Bei einer Aktualisierung ueber die in `source_url` hinterlegte GitHub-Datei kann der Blueprint in Home Assistant erneut importiert werden. Bestehende Blueprint-Automationen verwenden die aktualisierte Logik nach dem Neuladen automatisch.
 
 ## Aenderungen
+
+### Version 1.12.0
+
+- Optionalen `input_text`-Helfer fuer den alternativen Musikbefehl hinzugefuegt
+- Festen alternativen Musikbefehl als Rueckfall fuer bestehende Instanzen beibehalten
 
 ### Version 1.11.0
 
