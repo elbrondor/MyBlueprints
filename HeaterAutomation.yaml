@@ -1,14 +1,15 @@
 # =============================================================================
 # HeaterAutomation.yaml
 #
-# VERSION: 0.2.0
+# VERSION: 0.3.0
 # =============================================================================
 
 blueprint:
   name: HeaterAutomation
   description: >
-    Version 0.2.0. Steuert einen Raumthermostat anhand von Wochenzeitplaenen,
-    Anwesenheit, Abwesenheit, offenen Fenstern und saisonalen Heizgrenzen.
+    Version 0.3.0. Steuert einen Raumthermostat anhand von Komfort- und
+    Nachtzeitplan, Anwesenheit, Abwesenheit, offenen Fenstern und saisonalen
+    Heizgrenzen. Solange weder Komfort noch Nacht aktiv ist, gilt Normalbetrieb.
     Tagestiefsttemperatur und Tagesmittel werden aus der taeglichen
     Wettervorhersage gelesen. Eine saisonale Prognoseregel kann das Heizen
     vormittags und nachmittags vorausschauend sperren.
@@ -52,12 +53,6 @@ blueprint:
       input:
         comfort_schedule:
           name: Komfort-Zeitplan
-          selector:
-            entity:
-              filter:
-                - domain: schedule
-        normal_schedule:
-          name: Normal-Zeitplan
           selector:
             entity:
               filter:
@@ -377,7 +372,6 @@ variables:
   climate_entity: !input climate_entity
   season_entity: !input season_entity
   comfort_schedule: !input comfort_schedule
-  normal_schedule: !input normal_schedule
   night_schedule: !input night_schedule
   configured_presence_sensors: !input presence_sensors
   configured_window_sensors: !input window_sensors
@@ -429,9 +423,6 @@ triggers:
   - id: comfort_schedule_changed
     trigger: state
     entity_id: !input comfort_schedule
-  - id: normal_schedule_changed
-    trigger: state
-    entity_id: !input normal_schedule
   - id: night_schedule_changed
     trigger: state
     entity_id: !input night_schedule
