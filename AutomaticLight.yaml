@@ -1,19 +1,19 @@
 # =============================================================================
 # AutomaticLight.yaml
 #
-# VERSION: 1.1.0
+# VERSION: 1.2.0
 # =============================================================================
 
 blueprint:
-  name: AutomaticLight V1.1.0
+  name: AutomaticLight V1.2.0
   description: >
     Schaltet ausgewaehlte Licht- und Schalter-Entitaeten ein, sobald ein
     Bewegungs- oder Belegungssensor im ausgewaehlten Bereich Aktivitaet meldet.
     Das Licht bleibt eingeschaltet, solange mindestens einer dieser Sensoren
     Bewegung oder Belegung meldet. Die Nachleuchtzeit beginnt erst, wenn alle
     Bewegungs- und Belegungssensoren im Bereich inaktiv sind.
-    Ein optionaler Zeitplan, ein optionaler IsDark-Sensor sowie eine
-    Sperr-Entitaet sperren nur das automatische Einschalten. Das Ausschalten
+    Ein optionaler Zeitplan, ein optionaler IsDark-Sensor sowie
+    Sperr-Entitaeten sperren nur das automatische Einschalten. Das Ausschalten
     bleibt jederzeit aktiv. Eine manuelle Bedienung kann die Automatik fuer
     eine konfigurierbare Dauer pausieren und den geschalteten Lichtzustand
     beibehalten.
@@ -48,14 +48,16 @@ blueprint:
       icon: mdi:lightbulb-off-outline
       input:
         blocking_entity:
-          name: Sperr-Entitaet
-          description: Wenn diese Entitaet eingeschaltet ist, wird das Licht nicht automatisch eingeschaltet.
-          default: input_boolean.abwesend_urlaub
+          name: Sperr-Entitaeten
+          description: Wenn mindestens eine dieser Entitaeten eingeschaltet ist, wird das Licht nicht automatisch eingeschaltet.
+          default:
+            - input_boolean.abwesend_urlaub
           selector:
             entity:
               filter:
                 - domain: input_boolean
                 - domain: switch
+              multiple: true
         blocking_schedule:
           name: Sperrzeiten
           description: Optional. Solange der Zeitplan aktiv ist, wird nicht automatisch eingeschaltet.
@@ -118,7 +120,7 @@ max_exceeded: silent
 
 variables:
   controlled_entities: !input controlled_entities
-  blocking_entity: !input blocking_entity
+  blocking_entities: !input blocking_entity
   blocking_schedule: !input blocking_schedule
   darkness_entity: !input darkness_entity
   manual_override_entities: !input manual_override_entities
@@ -187,7 +189,9 @@ actions:
           - condition: template
             value_template: "{{ controlled_entities | length > 0 }}"
           - condition: template
-            value_template: "{{ not blocking_entity or not is_state(blocking_entity, 'on') }}"
+            value_template: >
+              {% set entities = [blocking_entities] if blocking_entities is string else blocking_entities %}
+              {{ entities | select('is_state', 'on') | list | count == 0 }}
           - condition: template
             value_template: "{{ not blocking_schedule or not is_state(blocking_schedule, 'on') }}"
           - condition: template
