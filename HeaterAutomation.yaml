@@ -365,7 +365,6 @@ blueprint:
               unit_of_measurement: "°C"
 
 mode: restart
-max_exceeded: silent
 
 variables:
   weather_entity: !input weather_entity

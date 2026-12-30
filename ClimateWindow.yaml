@@ -225,7 +225,6 @@ blueprint:
               mode: box
 
 mode: restart
-max_exceeded: silent
 
 variables:
   window_entity: !input window_cover

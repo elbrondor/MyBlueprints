@@ -116,7 +116,6 @@ blueprint:
             duration: {}
 
 mode: restart
-max_exceeded: silent
 
 variables:
   controlled_entities: !input controlled_entities
